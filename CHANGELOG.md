@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [99d773d] - 2026-12-24 13:00:50 IST
+
+- **Progression**: `99aff09` --> `52f2b68` --> `99d773d`
+- **Old Commit Hash**: `99aff09`
+- **New Commit Hash**: `99d773d`
+- **Timestamp (IST)**: `2026-12-24 13:00:50 IST`
+- **Commit Message**: `feat(learn): build searchable Learn catalog with category filters`
+
+### Progression Summary
+Added `availableCategories`, `filterTopics()`, and `setLoadingTopics()` to `WorkoraController` (`workora_controller.dart`).
+Built `LearnScreen` (`learn_screen.dart`) with a searchable `TextField`, horizontal `FilterChip` category filters, loading indicator, empty-filter/empty-data states with `Clear filters`, and accessible topic cards.
+Added Learn catalog filtering, search, empty-state, and loading-state tests in `test/widget_test.dart` (11/11 passing, 0 analyzer issues).
+Screenshot `assets/screenshots/04-topic-catalog.png`: screenshot not captured (browser window could not be brought to foreground over active desktop windows).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [99aff09] - 2026-12-24 12:56:32 IST
 
 - **Progression**: `bf9aeda` --> `6ea5643` --> `99aff09`
