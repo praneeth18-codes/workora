@@ -1,45 +1,252 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/models/quiz_models.dart';
+import '../../data/storage/seed_data.dart';
 import '../../state/workora_controller.dart';
 
-/// Workora Quiz placeholder screen.
-class QuizScreen extends StatelessWidget {
-  const QuizScreen({super.key, required this.controller});
+/// Interactive Workora Quiz experience with question progress, answer selection,
+/// submit/next controls, clear feedback, and keyboard/screen-reader accessibility.
+class QuizScreen extends StatefulWidget {
+  const QuizScreen({
+    super.key,
+    required this.controller,
+    this.questions,
+  });
 
   final WorkoraController controller;
+  final List<QuizQuestion>? questions;
+
+  @override
+  State<QuizScreen> createState() => _QuizScreenState();
+}
+
+class _QuizScreenState extends State<QuizScreen> {
+  late final List<QuizQuestion> _questions;
+  int _currentIndex = 0;
+  String? _selectedOptionId;
+  bool _submitted = false;
+  int _score = 0;
+  bool _completed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _questions = widget.questions ?? SeedData.defaultQuizQuestions();
+  }
+
+  void _submit() {
+    if (_selectedOptionId == null || _submitted) return;
+    final current = _questions[_currentIndex];
+    setState(() {
+      _submitted = true;
+      if (_selectedOptionId == current.correctOptionId) {
+        _score++;
+      }
+    });
+  }
+
+  void _next() {
+    if (_currentIndex + 1 < _questions.length) {
+      setState(() {
+        _currentIndex++;
+        _selectedOptionId = null;
+        _submitted = false;
+      });
+    } else {
+      setState(() {
+        _completed = true;
+      });
+    }
+  }
+
+  void _restart() {
+    setState(() {
+      _currentIndex = 0;
+      _selectedOptionId = null;
+      _submitted = false;
+      _score = 0;
+      _completed = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    if (_questions.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Workora Quiz')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('No quiz questions available yet.'),
+          ),
+        ),
+      );
+    }
+
+    if (_completed) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Workora Quiz')),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.emoji_events_outlined,
+                        size: 36, color: scheme.primary),
+                    const SizedBox(height: 12),
+                    Text('Quiz Complete', style: theme.textTheme.headlineMedium),
+                    const SizedBox(height: 8),
+                    Text(
+                      'You answered $_score out of ${_questions.length} questions correctly.',
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _restart,
+                      icon: const Icon(Icons.replay),
+                      label: const Text('Retake Quiz'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final question = _questions[_currentIndex];
+    final progress = (_currentIndex + 1) / _questions.length;
+    final isCorrect = _selectedOptionId == question.correctOptionId;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Workora Quiz')),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(20),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+        children: [
+          Semantics(
+            label:
+                'Question ${_currentIndex + 1} of ${_questions.length}',
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.quiz_outlined,
-                  size: 32,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(height: 12),
-                Text('Practice Quizzes', style: theme.textTheme.titleLarge),
-                const SizedBox(height: 8),
                 Text(
-                  'Timed and untimed self-assessments will appear here.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  'Question ${_currentIndex + 1} of ${_questions.length}',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.primary,
                   ),
+                ),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                question.prompt,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          RadioGroup<String>(
+            groupValue: _selectedOptionId,
+            onChanged: (value) {
+              if (_submitted || value == null) return;
+              setState(() => _selectedOptionId = value);
+            },
+            child: Column(
+              children: [
+                for (final option in question.options)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: RadioListTile<String>(
+                        value: option.id,
+                        enabled: !_submitted,
+                        title: Text(option.text),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (_submitted) ...[
+            const SizedBox(height: 8),
+            Semantics(
+              liveRegion: true,
+              child: Card(
+                color: isCorrect
+                    ? scheme.primaryContainer
+                    : scheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isCorrect ? 'Correct!' : 'Not quite',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: isCorrect
+                              ? scheme.onPrimaryContainer
+                              : scheme.onErrorContainer,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        question.explanation,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: isCorrect
+                              ? scheme.onPrimaryContainer
+                              : scheme.onErrorContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  onPressed: _submitted
+                      ? _next
+                      : (_selectedOptionId == null ? null : _submit),
+                  child: Text(
+                    _submitted
+                        ? (_currentIndex + 1 < _questions.length
+                            ? 'Next Question'
+                            : 'Finish Quiz')
+                        : 'Submit Answer',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

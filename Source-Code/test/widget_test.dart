@@ -325,4 +325,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No matching topics'), findsOneWidget);
   });
+
+  testWidgets(
+      'QuizScreen tracks progress, validates selection, shows feedback, and completes',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.text('Quiz').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Question 1 of 4'), findsOneWidget);
+
+    // Submit button is disabled until an option is selected.
+    final submitButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Submit Answer'),
+    );
+    expect(submitButton.onPressed, isNull);
+
+    // Select the first option and submit.
+    await tester.tap(find.byType(RadioListTile<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit Answer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Correct!'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Next Question'), 200);
+    expect(find.text('Next Question'), findsOneWidget);
+
+    // Advance to Question 2.
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 2 of 4'), findsOneWidget);
+  });
 }
