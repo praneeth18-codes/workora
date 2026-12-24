@@ -603,4 +603,38 @@ void main() {
     expect(controller.quizAttemptsCount, 0);
     expect(controller.savedTopicIds, isEmpty);
   });
+
+  testWidgets('All screens render without overflow on narrow and wide layouts',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    const sizes = <Size>[
+      Size(320, 640), // Narrow Android-sized viewport
+      Size(1280, 800), // Wide Web preview viewport
+    ];
+
+    for (final size in sizes) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+
+      await tester.pumpWidget(WorkoraApp(controller: controller));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Home overflow at $size');
+
+      await tester.tap(find.text('Learn').last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Learn overflow at $size');
+
+      await tester.tap(find.text('Quiz').last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Quiz overflow at $size');
+
+      await tester.tap(find.text('Reference').last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull,
+          reason: 'Reference overflow at $size');
+    }
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
 }
