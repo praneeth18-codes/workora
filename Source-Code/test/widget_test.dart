@@ -637,4 +637,33 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+
+  testWidgets('Home navigation shortcuts switch tabs and saved item removal works',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await controller.toggleSavedTopic('written-terms');
+
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.scrollUntilVisible(find.text('Saved Topics'), 200);
+    await tester.scrollUntilVisible(
+      find.byTooltip('Remove from saved'),
+      200,
+    );
+    await tester.ensureVisible(find.byTooltip('Remove from saved').first);
+    await tester.pumpAndSettle();
+
+    // Remove saved topic from Home Saved Topics card.
+    await tester.tap(find.byTooltip('Remove from saved').first);
+    await tester.pumpAndSettle();
+    expect(controller.savedTopicIds, isEmpty);
+
+    // Tap Navigation Shortcut for Quiz.
+    await tester.scrollUntilVisible(find.text('Navigation Shortcuts'), 200);
+    await tester.ensureVisible(find.text('Practice questions with instant feedback.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Practice questions with instant feedback.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Workora Quiz'), findsOneWidget);
+  });
 }
