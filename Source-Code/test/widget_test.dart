@@ -98,6 +98,7 @@ void main() {
 
     expect(appWidget().themeMode, ThemeMode.system);
 
+    await tester.scrollUntilVisible(find.text('Dark'), 200);
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(appWidget().themeMode, ThemeMode.dark);
@@ -165,6 +166,39 @@ void main() {
               darkScheme.surface.computeLuminance())
           .abs(),
       greaterThan(0.7),
+    );
+  });
+
+  testWidgets('Home dashboard shows featured topic and continue-learning states',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    expect(find.text('Featured Learning Topic'), findsOneWidget);
+    expect(find.text('Written Terms & Clear Expectations'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('No topics started yet'), 200);
+    expect(find.text('No topics started yet'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Navigation Shortcuts'), 200);
+    expect(find.text('Navigation Shortcuts'), findsOneWidget);
+
+    controller.markTopicViewed('written-terms');
+    await tester.pumpAndSettle();
+    expect(find.text('Resume'), findsOneWidget);
+  });
+
+  testWidgets('Home dashboard shows useful empty state when no topics exist',
+      (tester) async {
+    final controller = WorkoraController(
+      storage: InMemoryStorageService(),
+      initialTopics: const [],
+    );
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    expect(
+      find.text(
+        'No learning topics available yet. Topics will appear here once loaded.',
+      ),
+      findsOneWidget,
     );
   });
 }

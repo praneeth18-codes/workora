@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/models/rights_topic.dart';
 import '../../state/workora_controller.dart';
 
-/// Workora Home screen with theme preference selector and section navigation.
+/// Workora Home dashboard with purpose statement, featured topic,
+/// continue-learning area, navigation shortcuts, and theme controls.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -40,6 +42,8 @@ class HomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final currentMode = controller.themeMode;
+    final featured = controller.featuredTopic;
+    final continueTopic = controller.continueLearningTopic;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,6 +70,7 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          // 1. Purpose Statement
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -78,7 +83,7 @@ class HomeScreen extends StatelessWidget {
                       size: 18,
                       color: scheme.primary,
                     ),
-                    label: const Text('Offline-First Workspace'),
+                    label: const Text('Offline-First • No Login'),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -87,7 +92,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Build workplace skills with structured lessons, quick knowledge checks, and concise reference guides.',
+                    'Understand workplace rights, pay records, safety, and leave basics at your own pace. General educational info only—always check applicable local law.',
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -97,6 +102,83 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+
+          // 2. Featured Learning Topic
+          Text('Featured Learning Topic', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 10),
+          _FeaturedTopicCard(
+            topic: featured,
+            onStart: featured == null
+                ? null
+                : () {
+                    controller.markTopicViewed(featured.id);
+                    onNavigateTab?.call(1);
+                  },
+          ),
+          const SizedBox(height: 16),
+
+          // 3. Continue Learning Area
+          Text('Continue Learning', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 10),
+          _ContinueLearningCard(
+            topic: continueTopic,
+            completedCount: controller.completedTopicsCount,
+            totalCount: controller.topics.length,
+            onBrowseLearn: () => onNavigateTab?.call(1),
+          ),
+          const SizedBox(height: 16),
+
+          // 4. Navigation Shortcuts
+          Text('Navigation Shortcuts', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 560 ? 3 : 1;
+              final cardWidth = columns == 1
+                  ? constraints.maxWidth
+                  : (constraints.maxWidth - (columns - 1) * 12) / columns;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  SizedBox(
+                    width: cardWidth,
+                    child: _SectionTile(
+                      icon: Icons.menu_book_outlined,
+                      title: 'Learn',
+                      subtitle:
+                          '${controller.topics.length} workplace rights topics.',
+                      semanticHint: 'Open Learn tab',
+                      onTap: () => onNavigateTab?.call(1),
+                    ),
+                  ),
+                  SizedBox(
+                    width: cardWidth,
+                    child: _SectionTile(
+                      icon: Icons.quiz_outlined,
+                      title: 'Quiz',
+                      subtitle: 'Practice questions with instant feedback.',
+                      semanticHint: 'Open Quiz tab',
+                      onTap: () => onNavigateTab?.call(2),
+                    ),
+                  ),
+                  SizedBox(
+                    width: cardWidth,
+                    child: _SectionTile(
+                      icon: Icons.library_books_outlined,
+                      title: 'Reference',
+                      subtitle: 'Quick-lookup templates and checklists.',
+                      semanticHint: 'Open Reference tab',
+                      onTap: () => onNavigateTab?.call(3),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+
+          // 5. Appearance & Accessibility
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -157,54 +239,162 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          Text('Explore Sections', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 560 ? 3 : 1;
-              final cardWidth = columns == 1
-                  ? constraints.maxWidth
-                  : (constraints.maxWidth - (columns - 1) * 12) / columns;
-              return Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  SizedBox(
-                    width: cardWidth,
-                    child: _SectionTile(
-                      icon: Icons.menu_book_outlined,
-                      title: 'Learn',
-                      subtitle: 'Guided modules and practical lessons.',
-                      semanticHint: 'Open Learn tab',
-                      onTap: () => onNavigateTab?.call(1),
-                    ),
-                  ),
-                  SizedBox(
-                    width: cardWidth,
-                    child: _SectionTile(
-                      icon: Icons.quiz_outlined,
-                      title: 'Quiz',
-                      subtitle: 'Practice questions with instant feedback.',
-                      semanticHint: 'Open Quiz tab',
-                      onTap: () => onNavigateTab?.call(2),
-                    ),
-                  ),
-                  SizedBox(
-                    width: cardWidth,
-                    child: _SectionTile(
-                      icon: Icons.library_books_outlined,
-                      title: 'Reference',
-                      subtitle: 'Quick-lookup templates and checklists.',
-                      semanticHint: 'Open Reference tab',
-                      onTap: () => onNavigateTab?.call(3),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
         ],
+      ),
+    );
+  }
+}
+
+class _FeaturedTopicCard extends StatelessWidget {
+  const _FeaturedTopicCard({
+    required this.topic,
+    required this.onStart,
+  });
+
+  final RightsTopic? topic;
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    if (topic == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Icon(Icons.auto_stories_outlined, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'No learning topics available yet. Topics will appear here once loaded.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final tag in topic!.tags.take(3))
+                  Chip(
+                    label: Text('#$tag'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(topic!.title, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 6),
+            Text(
+              topic!.summary,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: onStart,
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: const Text('Start Topic'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ContinueLearningCard extends StatelessWidget {
+  const _ContinueLearningCard({
+    required this.topic,
+    required this.completedCount,
+    required this.totalCount,
+    required this.onBrowseLearn,
+  });
+
+  final RightsTopic? topic;
+  final int completedCount;
+  final int totalCount;
+  final VoidCallback onBrowseLearn;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    if (topic == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'No topics started yet',
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Start with the featured topic above or browse all $totalCount topics in Learn.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: onBrowseLearn,
+                icon: const Icon(Icons.menu_book_outlined),
+                label: const Text('Browse Learn'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'In Progress • $completedCount/$totalCount completed',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(topic!.title, style: theme.textTheme.titleMedium),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            FilledButton.tonal(
+              onPressed: onBrowseLearn,
+              child: const Text('Resume'),
+            ),
+          ],
+        ),
       ),
     );
   }
