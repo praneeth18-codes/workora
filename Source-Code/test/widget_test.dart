@@ -564,4 +564,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Plain-Language Explanation'), findsOneWidget);
   });
+
+  testWidgets(
+      'SettingsScreen switches theme, explains local storage, and resets progress and saved items',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await controller.toggleTopicCompleted('written-terms');
+    await controller.toggleSavedTopic('fair-pay-records');
+    await controller.recordQuizAttempt(score: 3, totalQuestions: 4);
+
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Workora Settings'), findsOneWidget);
+    expect(find.text('Accessibility-Friendly Display'), findsOneWidget);
+    expect(find.text('What Is Stored on This Device'), findsOneWidget);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(controller.themeMode, ThemeMode.dark);
+
+    await tester.scrollUntilVisible(
+      find.text('Reset Progress & Saved Content'),
+      200,
+    );
+    await tester.ensureVisible(find.text('Reset Progress & Saved Content'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset Progress & Saved Content'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reset local progress & saved items?'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+
+    expect(controller.completedTopicsCount, 0);
+    expect(controller.quizAttemptsCount, 0);
+    expect(controller.savedTopicIds, isEmpty);
+  });
 }

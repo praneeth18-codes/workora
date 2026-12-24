@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models/rights_topic.dart';
 import '../../state/workora_controller.dart';
 import '../widgets/workora_search_delegate.dart';
+import 'settings_screen.dart';
 
 /// Workora Home dashboard with purpose statement, featured topic,
 /// continue-learning area, navigation shortcuts, and theme controls.
@@ -55,6 +56,17 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Reset'),
           ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsScreen(controller: controller),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );
@@ -100,6 +112,17 @@ class HomeScreen extends StatelessWidget {
               onPressed: () =>
                   controller.setThemeMode(_nextThemeMode(currentMode)),
             ),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsScreen(controller: controller),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -297,6 +320,17 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsScreen(controller: controller),
+                ),
+              );
+            },
           ),
         ],
       ),
