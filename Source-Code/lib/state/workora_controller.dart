@@ -24,8 +24,11 @@ class WorkoraController extends ChangeNotifier {
   final LearningContentRepository _contentRepository;
   final WorkoraPreferencesRepository _preferencesRepository;
   List<RightsTopic> _topics;
-  final Set<String> _completedTopicIds = <String>{};
+  Set<String> _completedTopicIds = <String>{};
   Set<String> _savedTopicIds = <String>{};
+  int _quizAttemptsCount = 0;
+  int? _lastQuizScore;
+  int? _lastQuizTotal;
   String? _lastViewedTopicId;
   bool _isLoadingTopics = false;
   AppSettings _settings = const AppSettings();
@@ -36,6 +39,9 @@ class WorkoraController extends ChangeNotifier {
   Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
   Set<String> get savedTopicIds => Set.unmodifiable(_savedTopicIds);
   int get completedTopicsCount => _completedTopicIds.length;
+  int get quizAttemptsCount => _quizAttemptsCount;
+  int? get lastQuizScore => _lastQuizScore;
+  int? get lastQuizTotal => _lastQuizTotal;
   bool get isLoadingTopics => _isLoadingTopics;
 
   /// Returns saved topics that still exist in local content, safely ignoring
@@ -102,6 +108,11 @@ class WorkoraController extends ChangeNotifier {
     }
     _settings = await _preferencesRepository.loadSettings();
     _savedTopicIds = await _preferencesRepository.loadSavedTopicIds();
+    _completedTopicIds = await _preferencesRepository.loadCompletedTopicIds();
+    final quizProgress = await _preferencesRepository.loadQuizProgress();
+    _quizAttemptsCount = quizProgress.attempts;
+    _lastQuizScore = quizProgress.lastScore;
+    _lastQuizTotal = quizProgress.lastTotal;
     notifyListeners();
   }
 
@@ -131,8 +142,8 @@ class WorkoraController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Toggles completion state for a learning topic.
-  void toggleTopicCompleted(String topicId) {
+  /// Toggles completion state for a learning topic and persists it locally.
+  Future<void> toggleTopicCompleted(String topicId) async {
     if (_completedTopicIds.contains(topicId)) {
       _completedTopicIds.remove(topicId);
     } else {
@@ -140,5 +151,37 @@ class WorkoraController extends ChangeNotifier {
     }
     _lastViewedTopicId ??= topicId;
     notifyListeners();
+    await _preferencesRepository.saveCompletedTopicIds(_completedTopicIds);
+  }
+
+  /// Records a completed quiz attempt using minimal non-sensitive data.
+  Future<void> recordQuizAttempt({
+    required int score,
+    required int totalQuestions,
+  }) async {
+    _quizAttemptsCount++;
+    _lastQuizScore = score;
+    _lastQuizTotal = totalQuestions;
+    notifyListeners();
+    await _preferencesRepository.saveQuizProgress(
+      attempts: _quizAttemptsCount,
+      lastScore: _lastQuizScore,
+      lastTotal: _lastQuizTotal,
+    );
+  }
+
+  /// Resets locally tracked completed topics and quiz attempt stats.
+  Future<void> resetProgress() async {
+    _completedTopicIds.clear();
+    _quizAttemptsCount = 0;
+    _lastQuizScore = null;
+    _lastQuizTotal = null;
+    notifyListeners();
+    await _preferencesRepository.saveCompletedTopicIds(_completedTopicIds);
+    await _preferencesRepository.saveQuizProgress(
+      attempts: 0,
+      lastScore: null,
+      lastTotal: null,
+    );
   }
 }

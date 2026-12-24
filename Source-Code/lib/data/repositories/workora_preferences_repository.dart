@@ -43,4 +43,47 @@ class WorkoraPreferencesRepository {
       return false;
     }
   }
+
+  Future<Set<String>> loadCompletedTopicIds() async {
+    try {
+      return await storage.loadCompletedTopicIds();
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  Future<bool> saveCompletedTopicIds(Set<String> ids) async {
+    try {
+      await storage.saveCompletedTopicIds(ids);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<({int attempts, int? lastScore, int? lastTotal})>
+      loadQuizProgress() async {
+    try {
+      return await storage.loadQuizProgress();
+    } catch (_) {
+      return (attempts: 0, lastScore: null, lastTotal: null);
+    }
+  }
+
+  Future<bool> saveQuizProgress({
+    required int attempts,
+    int? lastScore,
+    int? lastTotal,
+  }) async {
+    try {
+      await storage.saveQuizProgress(
+        attempts: attempts,
+        lastScore: lastScore,
+        lastTotal: lastTotal,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }

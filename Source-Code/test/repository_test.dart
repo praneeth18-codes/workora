@@ -27,6 +27,26 @@ class _ThrowingStorageService implements LocalStorageService {
       throw Exception('write error');
 
   @override
+  Future<Set<String>> loadCompletedTopicIds() async =>
+      throw Exception('read error');
+
+  @override
+  Future<void> saveCompletedTopicIds(Set<String> ids) async =>
+      throw Exception('write error');
+
+  @override
+  Future<({int attempts, int? lastScore, int? lastTotal})>
+      loadQuizProgress() async => throw Exception('read error');
+
+  @override
+  Future<void> saveQuizProgress({
+    required int attempts,
+    int? lastScore,
+    int? lastTotal,
+  }) async =>
+      throw Exception('write error');
+
+  @override
   Future<List<WorkTask>> loadTasks() async => const [];
 
   @override

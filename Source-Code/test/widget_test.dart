@@ -428,4 +428,64 @@ void main() {
 
     expect(find.text('No quiz questions available yet.'), findsOneWidget);
   });
+
+  test('WorkoraController persists completed topics, quiz attempts, and resets',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final controller =
+        WorkoraController(storage: SharedPreferencesStorageService());
+    await controller.init();
+
+    await controller.toggleTopicCompleted('written-terms');
+    await controller.recordQuizAttempt(score: 3, totalQuestions: 4);
+
+    // Simulate app restart.
+    final restarted =
+        WorkoraController(storage: SharedPreferencesStorageService());
+    await restarted.init();
+    expect(restarted.completedTopicsCount, 1);
+    expect(restarted.quizAttemptsCount, 1);
+    expect(restarted.lastQuizScore, 3);
+    expect(restarted.lastQuizTotal, 4);
+
+    await restarted.resetProgress();
+    final afterReset =
+        WorkoraController(storage: SharedPreferencesStorageService());
+    await afterReset.init();
+    expect(afterReset.completedTopicsCount, 0);
+    expect(afterReset.quizAttemptsCount, 0);
+    expect(afterReset.lastQuizScore, isNull);
+  });
+
+  testWidgets('Home progress summary resets only after confirmation',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await controller.toggleTopicCompleted('written-terms');
+    await controller.recordQuizAttempt(score: 2, totalQuestions: 4);
+
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.scrollUntilVisible(find.text('Reset Progress'), 200);
+    await tester.ensureVisible(find.text('Reset Progress'));
+    await tester.pumpAndSettle();
+    expect(find.text('Completed Topics: 1 / 4'), findsOneWidget);
+    expect(find.text('Quiz Attempts: 1  •  Last Score: 2 / 4'), findsOneWidget);
+
+    // Tap Reset Progress -> Cancel keeps progress.
+    await tester.tap(find.text('Reset Progress'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset local progress?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(controller.completedTopicsCount, 1);
+
+    // Tap Reset Progress -> Reset clears progress.
+    await tester.tap(find.text('Reset Progress'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(controller.completedTopicsCount, 0);
+    expect(controller.quizAttemptsCount, 0);
+    expect(find.text('Completed Topics: 0 / 4'), findsOneWidget);
+  });
 }

@@ -94,6 +94,10 @@ class _QuizScreenState extends State<QuizScreen> {
       setState(() {
         _completed = true;
       });
+      widget.controller.recordQuizAttempt(
+        score: _score,
+        totalQuestions: _questions.length,
+      );
     }
   }
 

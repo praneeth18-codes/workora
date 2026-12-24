@@ -37,6 +37,31 @@ class HomeScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmResetProgress(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset local progress?'),
+        content: const Text(
+          'This clears your completed topics count and quiz attempt history on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await controller.resetProgress();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -125,6 +150,19 @@ class HomeScreen extends StatelessWidget {
             completedCount: controller.completedTopicsCount,
             totalCount: controller.topics.length,
             onBrowseLearn: () => onNavigateTab?.call(1),
+          ),
+          const SizedBox(height: 16),
+
+          // 3b. Local Progress Summary
+          Text('Your Progress', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 10),
+          _ProgressSummaryCard(
+            completedCount: controller.completedTopicsCount,
+            totalTopics: controller.topics.length,
+            quizAttempts: controller.quizAttemptsCount,
+            lastQuizScore: controller.lastQuizScore,
+            lastQuizTotal: controller.lastQuizTotal,
+            onResetPressed: () => _confirmResetProgress(context),
           ),
           const SizedBox(height: 16),
 
@@ -402,6 +440,62 @@ class _ContinueLearningCard extends StatelessWidget {
             FilledButton.tonal(
               onPressed: onBrowseLearn,
               child: const Text('Resume'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressSummaryCard extends StatelessWidget {
+  const _ProgressSummaryCard({
+    required this.completedCount,
+    required this.totalTopics,
+    required this.quizAttempts,
+    required this.lastQuizScore,
+    required this.lastQuizTotal,
+    required this.onResetPressed,
+  });
+
+  final int completedCount;
+  final int totalTopics;
+  final int quizAttempts;
+  final int? lastQuizScore;
+  final int? lastQuizTotal;
+  final VoidCallback onResetPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final hasProgress = completedCount > 0 || quizAttempts > 0;
+    final lastScoreLabel = (lastQuizScore != null && lastQuizTotal != null)
+        ? '$lastQuizScore / $lastQuizTotal'
+        : '—';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Completed Topics: $completedCount / $totalTopics',
+              style: theme.textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Quiz Attempts: $quizAttempts  •  Last Score: $lastScoreLabel',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: hasProgress ? onResetPressed : null,
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('Reset Progress'),
             ),
           ],
         ),

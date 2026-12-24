@@ -19,12 +19,22 @@ abstract class LocalStorageService {
   Future<void> saveSettings(AppSettings settings);
   Future<Set<String>> loadSavedTopicIds();
   Future<void> saveSavedTopicIds(Set<String> ids);
+  Future<Set<String>> loadCompletedTopicIds();
+  Future<void> saveCompletedTopicIds(Set<String> ids);
+  Future<({int attempts, int? lastScore, int? lastTotal})> loadQuizProgress();
+  Future<void> saveQuizProgress({
+    required int attempts,
+    int? lastScore,
+    int? lastTotal,
+  });
 }
 
 /// SharedPreferences-backed persistence for Workora.
 class SharedPreferencesStorageService implements LocalStorageService {
   static const String _settingsKey = 'workora_settings_v1';
   static const String _savedTopicsKey = 'workora_saved_topics_v1';
+  static const String _completedTopicsKey = 'workora_completed_topics_v1';
+  static const String _quizProgressKey = 'workora_quiz_progress_v1';
 
   SharedPreferences? _prefs;
 
@@ -86,6 +96,60 @@ class SharedPreferencesStorageService implements LocalStorageService {
     final prefs = await _getPrefs();
     await prefs.setStringList(_savedTopicsKey, ids.toList());
   }
+
+  @override
+  Future<Set<String>> loadCompletedTopicIds() async {
+    final prefs = await _getPrefs();
+    final list = prefs.getStringList(_completedTopicsKey);
+    return list == null ? <String>{} : list.toSet();
+  }
+
+  @override
+  Future<void> saveCompletedTopicIds(Set<String> ids) async {
+    final prefs = await _getPrefs();
+    await prefs.setStringList(_completedTopicsKey, ids.toList());
+  }
+
+  @override
+  Future<({int attempts, int? lastScore, int? lastTotal})>
+      loadQuizProgress() async {
+    final prefs = await _getPrefs();
+    final raw = prefs.getString(_quizProgressKey);
+    if (raw == null || raw.isEmpty) {
+      return (attempts: 0, lastScore: null, lastTotal: null);
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        final attempts = decoded['attempts'] is int ? decoded['attempts'] as int : 0;
+        final lastScore =
+            decoded['lastScore'] is int ? decoded['lastScore'] as int : null;
+        final lastTotal =
+            decoded['lastTotal'] is int ? decoded['lastTotal'] as int : null;
+        return (attempts: attempts, lastScore: lastScore, lastTotal: lastTotal);
+      }
+    } catch (_) {
+      // Fall back to zeroed progress if stored JSON is corrupted.
+    }
+    return (attempts: 0, lastScore: null, lastTotal: null);
+  }
+
+  @override
+  Future<void> saveQuizProgress({
+    required int attempts,
+    int? lastScore,
+    int? lastTotal,
+  }) async {
+    final prefs = await _getPrefs();
+    await prefs.setString(
+      _quizProgressKey,
+      jsonEncode(<String, dynamic>{
+        'attempts': attempts,
+        'lastScore': lastScore,
+        'lastTotal': lastTotal,
+      }),
+    );
+  }
 }
 
 /// Minimal in-memory storage used in fast unit and widget tests.
@@ -101,6 +165,10 @@ class InMemoryStorageService implements LocalStorageService {
   List<FocusSession> _sessions = [];
   AppSettings _settings;
   Set<String> _savedTopicIds;
+  Set<String> _completedTopicIds = <String>{};
+  int _quizAttempts = 0;
+  int? _lastQuizScore;
+  int? _lastQuizTotal;
 
   @override
   Future<List<WorkTask>> loadTasks() async => _tasks;
@@ -136,4 +204,31 @@ class InMemoryStorageService implements LocalStorageService {
   @override
   Future<void> saveSavedTopicIds(Set<String> ids) async =>
       _savedTopicIds = Set<String>.from(ids);
+
+  @override
+  Future<Set<String>> loadCompletedTopicIds() async =>
+      Set<String>.from(_completedTopicIds);
+
+  @override
+  Future<void> saveCompletedTopicIds(Set<String> ids) async =>
+      _completedTopicIds = Set<String>.from(ids);
+
+  @override
+  Future<({int attempts, int? lastScore, int? lastTotal})>
+      loadQuizProgress() async => (
+            attempts: _quizAttempts,
+            lastScore: _lastQuizScore,
+            lastTotal: _lastQuizTotal,
+          );
+
+  @override
+  Future<void> saveQuizProgress({
+    required int attempts,
+    int? lastScore,
+    int? lastTotal,
+  }) async {
+    _quizAttempts = attempts;
+    _lastQuizScore = lastScore;
+    _lastQuizTotal = lastTotal;
+  }
 }
