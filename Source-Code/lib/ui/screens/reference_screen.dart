@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../state/workora_controller.dart';
+import 'about_content_screen.dart';
 import 'topic_detail_screen.dart';
 
 /// Workora Reference screen: concise, browsable list of key concepts,
@@ -17,7 +18,22 @@ class ReferenceScreen extends StatelessWidget {
     final topics = controller.topics;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Workora Reference')),
+      appBar: AppBar(
+        title: const Text('Workora Reference'),
+        actions: [
+          IconButton(
+            tooltip: 'About & Content Info',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AboutContentScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: topics.isEmpty
           ? Center(
               child: Padding(

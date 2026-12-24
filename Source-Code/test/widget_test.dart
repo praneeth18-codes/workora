@@ -514,4 +514,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Plain-Language Explanation'), findsOneWidget);
   });
+
+  testWidgets(
+      'AboutContentScreen documents educational purpose, review date, limitations, and local verification',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.text('Reference').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('About & Content Info'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('About & Content Info'), findsOneWidget);
+    expect(
+      find.text('Educational Purpose — Not Legal Advice'),
+      findsOneWidget,
+    );
+    expect(find.text('Content Version & Review Date'), findsOneWidget);
+    expect(find.textContaining('2026-12-24'), findsOneWidget);
+    expect(find.text('Limitations'), findsOneWidget);
+    expect(find.text('How to Verify Local Rules'), findsOneWidget);
+  });
 }
