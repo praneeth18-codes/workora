@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6942081] - 2026-12-24 14:36:17 IST
+
+- **Progression**: `ad2999c` --> `d92ab5c` --> `6942081`
+- **Old Commit Hash**: `ad2999c`
+- **New Commit Hash**: `6942081`
+- **Timestamp (IST)**: `2026-12-24 14:36:17 IST`
+- **Commit Message**: `feat(about): add AboutContentScreen with educational disclaimer and review metadata`
+
+### Progression Summary
+Created `AboutContentScreen` (`about_content_screen.dart`) documenting Workora's educational purpose, content version (`1.0.0`) and review date (`2026-12-24`), limitations, and practical steps to verify local rules.
+Included a clear, readable educational-not-legal-advice disclaimer without unsupported legal claims.
+Linked `AboutContentScreen` from the `ReferenceScreen` AppBar (`About & Content Info` button).
+Added widget test in `test/widget_test.dart` (28/28 passing, 0 analyzer issues).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [ad2999c] - 2026-12-24 14:30:55 IST
 
 - **Progression**: `708136e` --> `347b4dd` --> `ad2999c`
