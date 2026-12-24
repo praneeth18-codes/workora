@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [017311a] - 2026-12-24 14:51:11 IST
+
+- **Progression**: `a18afda` --> `7cdd919` --> `017311a`
+- **Old Commit Hash**: `a18afda`
+- **New Commit Hash**: `017311a`
+- **Timestamp (IST)**: `2026-12-24 14:51:11 IST`
+- **Commit Message**: `feat(settings): add SettingsScreen for theme, accessibility info, and local reset`
+
+### Progression Summary
+Created `SettingsScreen` (`settings_screen.dart`) with `System`/`Light`/`Dark` theme selector, accessibility-friendly display summary, transparent breakdown of what is stored on the device, and `Reset Progress & Saved Content` with confirmation.
+Linked `SettingsScreen` from the `HomeScreen` AppBar (`Settings` icon button).
+Added widget tests in `test/widget_test.dart` (30/30 passing, 0 analyzer issues).
+Screenshot `assets/screenshots/06-settings.png`: screenshot not captured (browser window could not be foregrounded over active desktop windows).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [a18afda] - 2026-12-24 14:39:24 IST
 
 - **Progression**: `6942081` --> `9dc3158` --> `a18afda`
