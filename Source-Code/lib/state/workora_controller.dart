@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models/app_settings.dart';
 import '../data/models/rights_topic.dart';
+import '../data/repositories/learning_content_repository.dart';
+import '../data/repositories/workora_preferences_repository.dart';
 import '../data/storage/local_storage_service.dart';
 import '../data/storage/seed_data.dart';
 
@@ -10,10 +12,18 @@ class WorkoraController extends ChangeNotifier {
   WorkoraController({
     required this.storage,
     List<RightsTopic>? initialTopics,
-  }) : _topics = initialTopics ?? SeedData.defaultRightsTopics();
+    LearningContentRepository? contentRepository,
+    WorkoraPreferencesRepository? preferencesRepository,
+  })  : _topics = initialTopics ?? SeedData.defaultRightsTopics(),
+        _contentRepository = contentRepository ??
+            LocalLearningContentRepository(topics: initialTopics),
+        _preferencesRepository = preferencesRepository ??
+            WorkoraPreferencesRepository(storage: storage);
 
   final LocalStorageService storage;
-  final List<RightsTopic> _topics;
+  final LearningContentRepository _contentRepository;
+  final WorkoraPreferencesRepository _preferencesRepository;
+  List<RightsTopic> _topics;
   final Set<String> _completedTopicIds = <String>{};
   Set<String> _savedTopicIds = <String>{};
   String? _lastViewedTopicId;
@@ -79,10 +89,19 @@ class WorkoraController extends ChangeNotifier {
     return null;
   }
 
-  /// Loads persisted user preferences and saved topic IDs from local storage.
+  /// Loads local content, user preferences, and saved topic IDs.
   Future<void> init() async {
-    _settings = await storage.loadSettings();
-    _savedTopicIds = await storage.loadSavedTopicIds();
+    _isLoadingTopics = true;
+    notifyListeners();
+    try {
+      _topics = await _contentRepository.loadTopics();
+    } catch (_) {
+      // Keep existing/seeded topics if repository read fails.
+    } finally {
+      _isLoadingTopics = false;
+    }
+    _settings = await _preferencesRepository.loadSettings();
+    _savedTopicIds = await _preferencesRepository.loadSavedTopicIds();
     notifyListeners();
   }
 
@@ -94,7 +113,7 @@ class WorkoraController extends ChangeNotifier {
       _savedTopicIds.add(topicId);
     }
     notifyListeners();
-    await storage.saveSavedTopicIds(_savedTopicIds);
+    await _preferencesRepository.saveSavedTopicIds(_savedTopicIds);
   }
 
   /// Updates and persists the selected [ThemeMode].
@@ -102,7 +121,7 @@ class WorkoraController extends ChangeNotifier {
     if (_settings.themeMode == mode) return;
     _settings = _settings.copyWith(themeMode: mode);
     notifyListeners();
-    await storage.saveSettings(_settings);
+    await _preferencesRepository.saveSettings(_settings);
   }
 
   /// Records a topic as recently viewed for Continue Learning.
