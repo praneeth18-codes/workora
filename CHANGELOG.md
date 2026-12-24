@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6c0f473] - 2026-12-24 15:13:52 IST
+
+- **Progression**: `7ff4a79` --> `ba48a71` --> `6c0f473`
+- **Old Commit Hash**: `7ff4a79`
+- **New Commit Hash**: `6c0f473`
+- **Timestamp (IST)**: `2026-12-24 15:13:52 IST`
+- **Commit Message**: `docs(apk): update artifact build instructions and ignore APK/AAB binaries`
+
+### Progression Summary
+Ran final `flutter analyze` (`No issues found!`) and `flutter test` (`33/33` passing) from `Source-Code/`.
+Attempted `flutter build apk --release`; Gradle failed in `:app:compileFlutterBuildRelease` because Windows Application Control / Smart App Control blocked `gen_snapshot.EXE` (`ProcessException: An Application Control policy has blocked this file`).
+Updated `apk/README.md` with exact `workora-1.0.0.apk` and `workora-1.0.0.aab` build/copy instructions and added `*.apk` / `*.aab` to `.gitignore`.
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [7ff4a79] - 2026-12-24 15:05:09 IST
 
 - **Progression**: `a7f6465` --> `93a38af` --> `7ff4a79`
