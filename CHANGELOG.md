@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [708136e] - 2026-12-24 14:27:20 IST
+
+- **Progression**: `9044195` --> `1791842` --> `708136e`
+- **Old Commit Hash**: `9044195`
+- **New Commit Hash**: `708136e`
+- **Timestamp (IST)**: `2026-12-24 14:27:20 IST`
+- **Commit Message**: `feat(progress): track completed topics and quiz attempts locally with reset`
+
+### Progression Summary
+Added local persistence for `completedTopicIds` and minimal non-sensitive quiz progress (`attempts`, `lastScore`, `lastTotal`) in `LocalStorageService`, `SharedPreferencesStorageService`, and `WorkoraPreferencesRepository`.
+Wired `recordQuizAttempt()` and `resetProgress()` into `WorkoraController` and `QuizScreen`.
+Added the `Your Progress` summary card on `HomeScreen` with a `Reset Progress` button and `AlertDialog` confirmation.
+Added persistence and reset-confirmation tests in `test/widget_test.dart` (26/26 passing, 0 analyzer issues).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [9044195] - 2026-12-24 14:22:53 IST
 
 - **Progression**: `f1e6bb2` --> `93bf490` --> `9044195`
