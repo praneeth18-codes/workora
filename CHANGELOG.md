@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9044195] - 2026-12-24 14:22:53 IST
+
+- **Progression**: `f1e6bb2` --> `93bf490` --> `9044195`
+- **Old Commit Hash**: `f1e6bb2`
+- **New Commit Hash**: `9044195`
+- **Timestamp (IST)**: `2026-12-24 14:22:53 IST`
+- **Commit Message**: `feat(quiz): add score summary, missed-question review, and empty state`
+
+### Progression Summary
+Enhanced `QuizScreen` (`quiz_screen.dart`) to show score (`X / Y (percent%)`) and a completion summary.
+Added missed-question breakdown showing the user's answer, correct answer, explanation, and a `Review: <topic>` button linking directly to `TopicDetailScreen`, plus `Retake Quiz`.
+Handled zero-question empty state and in-progress restart (`Restart quiz` action) gracefully.
+Added widget tests in `test/widget_test.dart` for missed-question review, retry, and zero-question state (24/24 passing, 0 analyzer issues).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [f1e6bb2] - 2026-12-24 14:20:13 IST
 
 - **Progression**: `e751b14` --> `e149068` --> `f1e6bb2`
