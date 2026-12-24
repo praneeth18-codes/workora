@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6d146c2] - 2026-12-24 15:16:35 IST
+
+- **Progression**: `6c0f473` --> `24fc1d9` --> `6d146c2`
+- **Old Commit Hash**: `6c0f473`
+- **New Commit Hash**: `6d146c2`
+- **Timestamp (IST)**: `2026-12-24 15:16:35 IST`
+- **Commit Message**: `docs(readme): write verified Workora README`
+
+### Progression Summary
+Wrote root `README.md` documenting Workora's application name, application ID (`com.example.workora`), features, end users, technical flow, offline behavior, setup/run/test commands, and verified check/artifact status.
+Listed only verified screenshots (`01-app-shell.png`, `02-theme-accessibility.png`), debug APK path/size, and the honest release AOT build block.
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [6c0f473] - 2026-12-24 15:13:52 IST
 
 - **Progression**: `7ff4a79` --> `ba48a71` --> `6c0f473`
