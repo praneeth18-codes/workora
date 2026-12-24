@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/app_settings.dart';
 import '../models/focus_session.dart';
 import '../models/work_project.dart';
@@ -15,12 +19,68 @@ abstract class LocalStorageService {
   Future<void> saveSettings(AppSettings settings);
 }
 
-/// Minimal in-memory stub used before SharedPreferences wiring in M2.
+/// SharedPreferences-backed persistence for Workora.
+class SharedPreferencesStorageService implements LocalStorageService {
+  static const String _settingsKey = 'workora_settings_v1';
+
+  SharedPreferences? _prefs;
+
+  Future<SharedPreferences> _getPrefs() async {
+    return _prefs ??= await SharedPreferences.getInstance();
+  }
+
+  @override
+  Future<List<WorkTask>> loadTasks() async => const [];
+
+  @override
+  Future<void> saveTasks(List<WorkTask> tasks) async {}
+
+  @override
+  Future<List<WorkProject>> loadProjects() async => const [];
+
+  @override
+  Future<void> saveProjects(List<WorkProject> projects) async {}
+
+  @override
+  Future<List<FocusSession>> loadSessions() async => const [];
+
+  @override
+  Future<void> saveSessions(List<FocusSession> sessions) async {}
+
+  @override
+  Future<AppSettings> loadSettings() async {
+    final prefs = await _getPrefs();
+    final raw = prefs.getString(_settingsKey);
+    if (raw == null || raw.isEmpty) {
+      return const AppSettings();
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return AppSettings.fromJson(decoded);
+      }
+    } catch (_) {
+      // Fall back to default settings if stored JSON is corrupted.
+    }
+    return const AppSettings();
+  }
+
+  @override
+  Future<void> saveSettings(AppSettings settings) async {
+    final prefs = await _getPrefs();
+    await prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
+  }
+}
+
+/// Minimal in-memory storage used in fast unit and widget tests.
 class InMemoryStorageService implements LocalStorageService {
+  InMemoryStorageService({AppSettings initialSettings = const AppSettings()})
+      : _settings = initialSettings;
+
   List<WorkTask> _tasks = [];
   List<WorkProject> _projects = [];
   List<FocusSession> _sessions = [];
-  AppSettings _settings = const AppSettings();
+  AppSettings _settings;
 
   @override
   Future<List<WorkTask>> loadTasks() async => _tasks;

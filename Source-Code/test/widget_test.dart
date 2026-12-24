@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workora/app.dart';
+import 'package:workora/core/theme/app_theme.dart';
+import 'package:workora/data/models/app_settings.dart';
 import 'package:workora/data/storage/local_storage_service.dart';
 import 'package:workora/state/workora_controller.dart';
 
@@ -46,5 +49,122 @@ void main() {
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  test('AppSettings serializes and restores themeMode safely', () {
+    const original = AppSettings(
+      themeMode: ThemeMode.dark,
+      defaultFocusMinutes: 45,
+      hasSeededDemoData: true,
+    );
+    final restored = AppSettings.fromJson(original.toJson());
+    expect(restored.themeMode, ThemeMode.dark);
+    expect(restored.defaultFocusMinutes, 45);
+    expect(restored.hasSeededDemoData, isTrue);
+
+    final fallback = AppSettings.fromJson(const {'themeMode': 'unknown'});
+    expect(fallback.themeMode, ThemeMode.system);
+    expect(fallback.defaultFocusMinutes, 25);
+  });
+
+  test('WorkoraController persists themeMode via SharedPreferencesStorageService',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPreferencesStorageService();
+
+    final first = WorkoraController(storage: storage);
+    await first.init();
+    expect(first.themeMode, ThemeMode.system);
+
+    await first.setThemeMode(ThemeMode.dark);
+    expect(first.themeMode, ThemeMode.dark);
+
+    // Simulate app restart with a fresh controller reading from SharedPreferences.
+    final second = WorkoraController(storage: SharedPreferencesStorageService());
+    await second.init();
+    expect(second.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('Theme selector switches Light, Dark, and System and persists',
+      (tester) async {
+    final storage = InMemoryStorageService();
+    final controller = WorkoraController(storage: storage);
+    await controller.init();
+
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    MaterialApp appWidget() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp));
+
+    expect(appWidget().themeMode, ThemeMode.system);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(appWidget().themeMode, ThemeMode.dark);
+    expect((await storage.loadSettings()).themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(appWidget().themeMode, ThemeMode.light);
+    expect((await storage.loadSettings()).themeMode, ThemeMode.light);
+
+    await tester.tap(find.text('System'));
+    await tester.pumpAndSettle();
+    expect(appWidget().themeMode, ThemeMode.system);
+    expect((await storage.loadSettings()).themeMode, ThemeMode.system);
+  });
+
+  testWidgets('Supports 1.6x text scaling, >=48dp touch targets, and contrast',
+      (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+        child: WorkoraApp(controller: controller),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.bySemanticsLabel(RegExp('Cycle theme mode')),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.byType(SegmentedButton<ThemeMode>),
+      200,
+    );
+    expect(find.text('Dark'), findsOneWidget);
+    semantics.dispose();
+
+    final segmentedSize =
+        tester.getSize(find.byType(SegmentedButton<ThemeMode>));
+    expect(segmentedSize.height, greaterThanOrEqualTo(48));
+
+    final iconButtonSize = tester.getSize(find.byType(IconButton).first);
+    expect(iconButtonSize.width, greaterThanOrEqualTo(48));
+    expect(iconButtonSize.height, greaterThanOrEqualTo(48));
+
+    // Verify high foreground/background contrast for light and dark themes.
+    final lightScheme = AppTheme.light().colorScheme;
+    final darkScheme = AppTheme.dark().colorScheme;
+    expect(
+      (lightScheme.surface.computeLuminance() -
+              lightScheme.onSurface.computeLuminance())
+          .abs(),
+      greaterThan(0.7),
+    );
+    expect(
+      (darkScheme.onSurface.computeLuminance() -
+              darkScheme.surface.computeLuminance())
+          .abs(),
+      greaterThan(0.7),
+    );
   });
 }

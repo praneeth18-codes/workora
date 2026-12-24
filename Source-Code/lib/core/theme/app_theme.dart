@@ -1,13 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Material 3 light and dark theme definitions with accessible typography for Workora.
+/// Material 3 light and dark theme definitions with accessible contrast and touch targets.
 class AppTheme {
   static const Color _seedColor = Color(0xFF2563EB);
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
+    final base = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.light,
+    );
+    final scheme = base.copyWith(
+      surface: const Color(0xFFF8FAFC),
+      onSurface: const Color(0xFF0F172A),
+      onSurfaceVariant: const Color(0xFF334155),
+      outlineVariant: const Color(0xFFCBD5E1),
     );
     return _buildTheme(
       scheme: scheme,
@@ -17,9 +23,15 @@ class AppTheme {
   }
 
   static ThemeData dark() {
-    final scheme = ColorScheme.fromSeed(
+    final base = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.dark,
+    );
+    final scheme = base.copyWith(
+      surface: const Color(0xFF0F172A),
+      onSurface: const Color(0xFFF8FAFC),
+      onSurfaceVariant: const Color(0xFFCBD5E1),
+      outlineVariant: const Color(0xFF334155),
     );
     return _buildTheme(
       scheme: scheme,
@@ -67,6 +79,8 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffoldBackground,
       textTheme: accessibleText,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
@@ -75,6 +89,17 @@ class AppTheme {
         foregroundColor: scheme.onSurface,
         titleTextStyle: accessibleText.titleLarge?.copyWith(
           color: scheme.onSurface,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
+          tapTargetSize: MaterialTapTargetSize.padded,
         ),
       ),
       cardTheme: CardThemeData(
