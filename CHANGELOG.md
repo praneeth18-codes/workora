@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7f74176] - 2026-12-24 13:13:28 IST
+
+- **Progression**: `de308c6` --> `eacd253` --> `7f74176`
+- **Old Commit Hash**: `de308c6`
+- **New Commit Hash**: `7f74176`
+- **Timestamp (IST)**: `2026-12-24 13:13:28 IST`
+- **Commit Message**: `feat(saved): persist saved topics locally and expose in Home, Learn, and Detail`
+
+### Progression Summary
+Added `loadSavedTopicIds()` and `saveSavedTopicIds()` to `LocalStorageService` and `SharedPreferencesStorageService` (`workora_saved_topics_v1`).
+Added `savedTopicIds`, `savedTopics` (safely ignoring missing/unknown IDs), `isTopicSaved()`, and `toggleSavedTopic()` to `WorkoraController`.
+Exposed save/unsave actions and saved items across `TopicDetailScreen` (bookmark button), `LearnScreen` (`Saved` filter chip + card bookmark button), and `HomeScreen` (`Saved Topics` section).
+Added persistence and missing-ID safety tests in `test/widget_test.dart` (14/14 passing, 0 analyzer issues).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [de308c6] - 2026-12-24 13:08:39 IST
 
 - **Progression**: `99d773d` --> `b26010c` --> `de308c6`
