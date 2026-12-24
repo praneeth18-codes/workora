@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [99aff09] - 2026-12-24 12:56:32 IST
+
+- **Progression**: `bf9aeda` --> `6ea5643` --> `99aff09`
+- **Old Commit Hash**: `bf9aeda`
+- **New Commit Hash**: `99aff09`
+- **Timestamp (IST)**: `2026-12-24 12:56:32 IST`
+- **Commit Message**: `feat(home): build Home dashboard with local topics and empty states`
+
+### Progression Summary
+Wired `SeedData.defaultRightsTopics()` into `WorkoraController` (`workora_controller.dart`) with `featuredTopic`, `continueLearningTopic`, `markTopicViewed()`, and `toggleTopicCompleted()`.
+Built the `HomeScreen` dashboard (`home_screen.dart`) with a clear purpose statement, Featured Learning Topic card, Continue Learning area, Navigation Shortcuts, and useful empty states.
+Added Home dashboard widget tests in `test/widget_test.dart` and verified `flutter analyze` (0 issues) and `flutter test` (10/10 passing).
+Screenshot `assets/screenshots/03-home-dashboard.png`: screenshot not captured (browser window remained behind active desktop windows).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [bf9aeda] - 2026-12-24 12:48:16 IST
 
 - **Progression**: `6179ac3` --> `3160486` --> `bf9aeda`
