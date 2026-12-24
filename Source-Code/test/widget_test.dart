@@ -4,8 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workora/app.dart';
 import 'package:workora/core/theme/app_theme.dart';
 import 'package:workora/data/models/app_settings.dart';
+import 'package:workora/data/models/quiz_models.dart';
 import 'package:workora/data/storage/local_storage_service.dart';
 import 'package:workora/state/workora_controller.dart';
+import 'package:workora/ui/screens/quiz_screen.dart';
 
 void main() {
   testWidgets('WorkoraApp renders Home, Learn, Quiz, Reference navigation',
@@ -357,5 +359,73 @@ void main() {
     await tester.tap(find.text('Next Question'));
     await tester.pumpAndSettle();
     expect(find.text('Question 2 of 4'), findsOneWidget);
+  });
+
+  testWidgets(
+      'QuizScreen shows score, missed-question explanations, topic review, and retry',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    const questions = [
+      QuizQuestion(
+        id: 'q1',
+        topicId: 'written-terms',
+        prompt: 'Why keep written terms?',
+        options: [
+          QuizAnswerOption(id: 'a', text: 'Clear record of expectations.'),
+          QuizAnswerOption(id: 'b', text: 'No reason.'),
+        ],
+        correctOptionId: 'a',
+        explanation: 'Written terms document agreed duties.',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: QuizScreen(controller: controller, questions: questions),
+      ),
+    );
+
+    // Pick the wrong answer ('b') and submit.
+    await tester.tap(find.text('No reason.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit Answer'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Finish Quiz'), 200);
+    await tester.tap(find.text('Finish Quiz'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quiz Complete'), findsOneWidget);
+    expect(find.text('Score: 0 / 1 (0%)'), findsOneWidget);
+    expect(find.text('Missed Questions'), findsOneWidget);
+    expect(find.text('Written terms document agreed duties.'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Review: Written Terms & Clear Expectations'),
+      200,
+    );
+    await tester.tap(find.text('Review: Written Terms & Clear Expectations'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plain-Language Explanation'), findsOneWidget);
+
+    // Navigate back and retry.
+    await tester.tap(find.byTooltip('Back to catalog'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Retake Quiz'), -200);
+    await tester.tap(find.text('Retake Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 1 of 1'), findsOneWidget);
+  });
+
+  testWidgets('QuizScreen handles zero-question state gracefully',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: QuizScreen(controller: controller, questions: const []),
+      ),
+    );
+
+    expect(find.text('No quiz questions available yet.'), findsOneWidget);
   });
 }
