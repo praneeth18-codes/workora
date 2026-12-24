@@ -128,6 +128,16 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
+          // 4. Saved Topics
+          Text('Saved Topics', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 10),
+          _SavedTopicsCard(
+            savedTopics: controller.savedTopics,
+            onBrowseLearn: () => onNavigateTab?.call(1),
+            onRemoveSaved: (id) => controller.toggleSavedTopic(id),
+          ),
+          const SizedBox(height: 16),
+
           // 4. Navigation Shortcuts
           Text('Navigation Shortcuts', style: theme.textTheme.titleMedium),
           const SizedBox(height: 10),
@@ -393,6 +403,74 @@ class _ContinueLearningCard extends StatelessWidget {
               onPressed: onBrowseLearn,
               child: const Text('Resume'),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedTopicsCard extends StatelessWidget {
+  const _SavedTopicsCard({
+    required this.savedTopics,
+    required this.onBrowseLearn,
+    required this.onRemoveSaved,
+  });
+
+  final List<RightsTopic> savedTopics;
+  final VoidCallback onBrowseLearn;
+  final ValueChanged<String> onRemoveSaved;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    if (savedTopics.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Icon(Icons.bookmark_border, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'No saved topics yet. Bookmark any topic in Learn to keep it handy here.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final topic in savedTopics)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.bookmark, color: scheme.primary),
+                title: Text(topic.title),
+                subtitle: Text(
+                  topic.summary,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: IconButton(
+                  tooltip: 'Remove from saved',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => onRemoveSaved(topic.id),
+                ),
+                onTap: onBrowseLearn,
+              ),
           ],
         ),
       ),

@@ -19,6 +19,7 @@ class _LearnScreenState extends State<LearnScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _selectedCategory;
+  bool _savedOnly = false;
 
   @override
   void dispose() {
@@ -31,6 +32,7 @@ class _LearnScreenState extends State<LearnScreen> {
     setState(() {
       _query = '';
       _selectedCategory = null;
+      _savedOnly = false;
     });
   }
 
@@ -40,10 +42,15 @@ class _LearnScreenState extends State<LearnScreen> {
     final scheme = theme.colorScheme;
     final controller = widget.controller;
     final categories = controller.availableCategories;
-    final filtered = controller.filterTopics(
+    final filteredByQueryAndCategory = controller.filterTopics(
       query: _query,
       category: _selectedCategory,
     );
+    final filtered = _savedOnly
+        ? filteredByQueryAndCategory
+            .where((t) => controller.isTopicSaved(t.id))
+            .toList()
+        : filteredByQueryAndCategory;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Workora Learn')),
@@ -88,9 +95,24 @@ class _LearnScreenState extends State<LearnScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
                       label: const Text('All'),
-                      selected: _selectedCategory == null,
-                      onSelected: (_) =>
-                          setState(() => _selectedCategory = null),
+                      selected: _selectedCategory == null && !_savedOnly,
+                      onSelected: (_) => setState(() {
+                        _selectedCategory = null;
+                        _savedOnly = false;
+                      }),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      avatar: Icon(
+                        _savedOnly ? Icons.bookmark : Icons.bookmark_border,
+                        size: 16,
+                      ),
+                      label: Text('Saved (${controller.savedTopics.length})'),
+                      selected: _savedOnly,
+                      onSelected: (selected) =>
+                          setState(() => _savedOnly = selected),
                     ),
                   ),
                   for (final category in categories)
@@ -124,8 +146,9 @@ class _LearnScreenState extends State<LearnScreen> {
                   )
                 : filtered.isEmpty
                     ? _EmptyCatalogState(
-                        hasActiveFilters:
-                            _query.isNotEmpty || _selectedCategory != null,
+                        hasActiveFilters: _query.isNotEmpty ||
+                            _selectedCategory != null ||
+                            _savedOnly,
                         onClearFilters: _clearFilters,
                       )
                     : ListView.separated(
@@ -136,9 +159,13 @@ class _LearnScreenState extends State<LearnScreen> {
                           final topic = filtered[index];
                           final isCompleted =
                               controller.completedTopicIds.contains(topic.id);
+                          final isSaved = controller.isTopicSaved(topic.id);
                           return _TopicCatalogCard(
                             topic: topic,
                             isCompleted: isCompleted,
+                            isSaved: isSaved,
+                            onToggleSave: () =>
+                                controller.toggleSavedTopic(topic.id),
                             onTap: () {
                               controller.markTopicViewed(topic.id);
                               Navigator.of(context).push(
@@ -174,11 +201,15 @@ class _TopicCatalogCard extends StatelessWidget {
   const _TopicCatalogCard({
     required this.topic,
     required this.isCompleted,
+    required this.isSaved,
+    required this.onToggleSave,
     required this.onTap,
   });
 
   final RightsTopic topic;
   final bool isCompleted;
+  final bool isSaved;
+  final VoidCallback onToggleSave;
   final VoidCallback onTap;
 
   @override
@@ -214,6 +245,14 @@ class _TopicCatalogCard extends StatelessWidget {
                           color: scheme.primary,
                           semanticLabel: 'Completed',
                         ),
+                      IconButton(
+                        tooltip: isSaved ? 'Remove from saved' : 'Save topic',
+                        icon: Icon(
+                          isSaved ? Icons.bookmark : Icons.bookmark_border,
+                          color: isSaved ? scheme.primary : null,
+                        ),
+                        onPressed: onToggleSave,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),

@@ -15,6 +15,7 @@ class WorkoraController extends ChangeNotifier {
   final LocalStorageService storage;
   final List<RightsTopic> _topics;
   final Set<String> _completedTopicIds = <String>{};
+  Set<String> _savedTopicIds = <String>{};
   String? _lastViewedTopicId;
   bool _isLoadingTopics = false;
   AppSettings _settings = const AppSettings();
@@ -23,8 +24,16 @@ class WorkoraController extends ChangeNotifier {
   ThemeMode get themeMode => _settings.themeMode;
   List<RightsTopic> get topics => List.unmodifiable(_topics);
   Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
+  Set<String> get savedTopicIds => Set.unmodifiable(_savedTopicIds);
   int get completedTopicsCount => _completedTopicIds.length;
   bool get isLoadingTopics => _isLoadingTopics;
+
+  /// Returns saved topics that still exist in local content, safely ignoring
+  /// any missing/removed topic IDs.
+  List<RightsTopic> get savedTopics =>
+      _topics.where((t) => _savedTopicIds.contains(t.id)).toList();
+
+  bool isTopicSaved(String topicId) => _savedTopicIds.contains(topicId);
 
   /// Unique sorted category tags across all local topics.
   List<String> get availableCategories {
@@ -70,10 +79,22 @@ class WorkoraController extends ChangeNotifier {
     return null;
   }
 
-  /// Loads persisted user preferences from local storage.
+  /// Loads persisted user preferences and saved topic IDs from local storage.
   Future<void> init() async {
     _settings = await storage.loadSettings();
+    _savedTopicIds = await storage.loadSavedTopicIds();
     notifyListeners();
+  }
+
+  /// Toggles saved/bookmarked state for [topicId] and persists it locally.
+  Future<void> toggleSavedTopic(String topicId) async {
+    if (_savedTopicIds.contains(topicId)) {
+      _savedTopicIds.remove(topicId);
+    } else {
+      _savedTopicIds.add(topicId);
+    }
+    notifyListeners();
+    await storage.saveSavedTopicIds(_savedTopicIds);
   }
 
   /// Updates and persists the selected [ThemeMode].

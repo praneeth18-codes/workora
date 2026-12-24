@@ -99,6 +99,8 @@ void main() {
     expect(appWidget().themeMode, ThemeMode.system);
 
     await tester.scrollUntilVisible(find.text('Dark'), 200);
+    await tester.ensureVisible(find.text('Dark'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(appWidget().themeMode, ThemeMode.dark);
@@ -183,6 +185,7 @@ void main() {
 
     controller.markTopicViewed('written-terms');
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Resume'), -200);
     expect(find.text('Resume'), findsOneWidget);
   });
 
@@ -266,5 +269,60 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Workora Learn'), findsOneWidget);
+  });
+
+  test('WorkoraController persists saved topic IDs and handles missing IDs',
+      () async {
+    SharedPreferences.setMockInitialValues({
+      'workora_saved_topics_v1': ['written-terms', 'missing-topic-id'],
+    });
+
+    final controller =
+        WorkoraController(storage: SharedPreferencesStorageService());
+    await controller.init();
+
+    // Safely ignores missing-topic-id while keeping valid saved topics.
+    expect(controller.savedTopics.map((t) => t.id), ['written-terms']);
+
+    await controller.toggleSavedTopic('fair-pay-records');
+    expect(controller.isTopicSaved('fair-pay-records'), isTrue);
+
+    // Simulate app restart.
+    final restarted =
+        WorkoraController(storage: SharedPreferencesStorageService());
+    await restarted.init();
+    expect(restarted.isTopicSaved('written-terms'), isTrue);
+    expect(restarted.isTopicSaved('fair-pay-records'), isTrue);
+
+    await restarted.toggleSavedTopic('written-terms');
+    expect(restarted.isTopicSaved('written-terms'), isFalse);
+  });
+
+  testWidgets('Users can save/unsave topics and view Saved filter in Learn',
+      (tester) async {
+    final storage = InMemoryStorageService();
+    final controller = WorkoraController(storage: storage);
+    await controller.init();
+
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.text('Learn').last);
+    await tester.pumpAndSettle();
+
+    // Save the first topic from the catalog card.
+    await tester.tap(find.byTooltip('Save topic').first);
+    await tester.pumpAndSettle();
+    expect(controller.savedTopicIds, isNotEmpty);
+
+    // Filter by Saved chip.
+    await tester.tap(find.widgetWithText(FilterChip, 'Saved (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Written Terms & Clear Expectations'), findsOneWidget);
+    expect(find.text('Pay Transparency & Wage Records'), findsNothing);
+
+    // Unsave from the card -> empty Saved state.
+    await tester.tap(find.byTooltip('Remove from saved').first);
+    await tester.pumpAndSettle();
+    expect(find.text('No matching topics'), findsOneWidget);
   });
 }

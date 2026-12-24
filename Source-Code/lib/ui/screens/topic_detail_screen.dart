@@ -19,27 +19,41 @@ class TopicDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isCompleted = controller.completedTopicIds.contains(topic.id);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(topic.title),
-        leading: IconButton(
-          tooltip: 'Back to catalog',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: [
-          IconButton(
-            tooltip: isCompleted ? 'Mark as incomplete' : 'Mark as completed',
-            icon: Icon(
-              isCompleted ? Icons.check_circle : Icons.check_circle_outline,
-              color: isCompleted ? scheme.primary : null,
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final isCompleted = controller.completedTopicIds.contains(topic.id);
+        final isSaved = controller.isTopicSaved(topic.id);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(topic.title),
+            leading: IconButton(
+              tooltip: 'Back to catalog',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).pop(),
             ),
-            onPressed: () => controller.toggleTopicCompleted(topic.id),
+            actions: [
+              IconButton(
+                tooltip: isSaved ? 'Remove from saved' : 'Save topic',
+                icon: Icon(
+                  isSaved ? Icons.bookmark : Icons.bookmark_border,
+                  color: isSaved ? scheme.primary : null,
+                ),
+                onPressed: () => controller.toggleSavedTopic(topic.id),
+              ),
+              IconButton(
+                tooltip:
+                    isCompleted ? 'Mark as incomplete' : 'Mark as completed',
+                icon: Icon(
+                  isCompleted ? Icons.check_circle : Icons.check_circle_outline,
+                  color: isCompleted ? scheme.primary : null,
+                ),
+                onPressed: () => controller.toggleTopicCompleted(topic.id),
+              ),
+            ],
           ),
-        ],
-      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -166,6 +180,8 @@ class TopicDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }
