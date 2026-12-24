@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/rights_topic.dart';
 import '../../state/workora_controller.dart';
+import 'topic_detail_screen.dart';
 
 /// Workora Learn catalog with searchable topic cards, category filters,
 /// loading/empty states, and accessible controls.
@@ -140,10 +141,12 @@ class _LearnScreenState extends State<LearnScreen> {
                             isCompleted: isCompleted,
                             onTap: () {
                               controller.markTopicViewed(topic.id);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Opened "${topic.title}"'),
-                                  duration: const Duration(seconds: 2),
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => TopicDetailScreen(
+                                    topic: topic,
+                                    controller: controller,
+                                  ),
                                 ),
                               );
                             },

@@ -238,4 +238,33 @@ void main() {
     await tester.pump();
     expect(find.text('Loading local topics...'), findsOneWidget);
   });
+
+  testWidgets(
+      'TopicDetailScreen renders explanation, example, takeaways, disclaimer, and navigates back',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.text('Learn').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Written Terms & Clear Expectations'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Educational Information — Not Legal Advice'),
+      findsOneWidget,
+    );
+    expect(find.text('Plain-Language Explanation'), findsOneWidget);
+    expect(find.text('Practical Example'), findsOneWidget);
+    expect(find.text('Clarifying a role change'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Key Takeaways'), 200);
+    expect(find.text('Key Takeaways'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Back to Catalog'), 200);
+    await tester.tap(find.text('Back to Catalog'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Workora Learn'), findsOneWidget);
+  });
 }
