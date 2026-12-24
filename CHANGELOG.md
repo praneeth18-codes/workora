@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [12cd509] - 2026-12-24 13:19:19 IST
+
+- **Progression**: `7f74176` --> `699339a` --> `12cd509`
+- **Old Commit Hash**: `7f74176`
+- **New Commit Hash**: `12cd509`
+- **Timestamp (IST)**: `2026-12-24 13:19:19 IST`
+- **Commit Message**: `feat(data): add offline repository layer for content and preferences`
+
+### Progression Summary
+Added `LearningContentRepository` / `LocalLearningContentRepository` (`learning_content_repository.dart`) for offline-only educational topic loading and lookup.
+Added `WorkoraPreferencesRepository` (`workora_preferences_repository.dart`) wrapping `LocalStorageService` with safe read/write error handling and zero network or personal-data collection.
+Wired both repositories into `WorkoraController` (`workora_controller.dart`).
+Added read/write and error-handling tests in `test/repository_test.dart` (18/18 passing, 0 analyzer issues).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [7f74176] - 2026-12-24 13:13:28 IST
 
 - **Progression**: `de308c6` --> `eacd253` --> `7f74176`
