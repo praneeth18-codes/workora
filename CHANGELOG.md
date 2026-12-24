@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bf9aeda] - 2026-12-24 12:48:16 IST
+
+- **Progression**: `6179ac3` --> `3160486` --> `bf9aeda`
+- **Old Commit Hash**: `6179ac3`
+- **New Commit Hash**: `bf9aeda`
+- **Timestamp (IST)**: `2026-12-24 12:48:16 IST`
+- **Commit Message**: `feat(content): add typed rights topic model and educational seed data`
+
+### Progression Summary
+Created the typed local content model `RightsTopic` (`rights_topic.dart`) with nested `RightsExample`, `RightsSourceReference`, tags, and `localLawNotice`.
+Seeded 4 general educational workplace-rights topics in `SeedData.defaultRightsTopics()` (`seed_data.dart`) without presenting jurisdiction-specific legal claims as universal.
+Included explicit reminders across explanations, source scope notes, and `localLawNotice` for users to check applicable local law.
+Added model unit tests in `test/rights_topic_test.dart` and verified `flutter analyze` (0 issues) and `flutter test` (8/8 passing).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [6179ac3] - 2026-12-24 12:42:29 IST
 
 - **Progression**: `d709c4a` --> `a08a2d5` --> `6179ac3`
