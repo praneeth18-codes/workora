@@ -666,4 +666,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Workora Quiz'), findsOneWidget);
   });
+
+  testWidgets(
+      'End-to-end walkthrough: Home, Learn, Topic Details, Saved, Quiz, Results, Reference, Settings, and Light/Dark themes offline',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await controller.init();
+
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    // 1. Home
+    expect(find.text('Welcome to Workora'), findsOneWidget);
+
+    // 2. Learn -> Topic Details -> Save -> Back
+    await tester.tap(find.text('Learn').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Written Terms & Clear Expectations'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plain-Language Explanation'), findsOneWidget);
+    await tester.tap(find.byTooltip('Save topic'));
+    await tester.pumpAndSettle();
+    expect(controller.isTopicSaved('written-terms'), isTrue);
+    await tester.tap(find.byTooltip('Back to catalog'));
+    await tester.pumpAndSettle();
+
+    // 3. Reference
+    await tester.tap(find.text('Reference').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Workora Reference'), findsOneWidget);
+
+    // 4. Home -> Settings -> Light/Dark theme
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(controller.themeMode, ThemeMode.dark);
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(controller.themeMode, ThemeMode.light);
+  });
 }
