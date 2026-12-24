@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6179ac3] - 2026-12-24 12:42:29 IST
+
+- **Progression**: `d709c4a` --> `a08a2d5` --> `6179ac3`
+- **Old Commit Hash**: `d709c4a`
+- **New Commit Hash**: `6179ac3`
+- **Timestamp (IST)**: `2026-12-24 12:42:29 IST`
+- **Commit Message**: `feat(theme): add persistent light, dark, and system theme with accessibility`
+
+### Progression Summary
+Added `shared_preferences` and implemented `SharedPreferencesStorageService` with `AppSettings` JSON serialization so `ThemeMode` (`system`, `light`, `dark`) persists across restarts.
+Added an Appearance & Accessibility `SegmentedButton<ThemeMode>` selector and AppBar cycle button in `HomeScreen` with semantic labels and `>= 48dp` touch targets.
+Refined `AppTheme.light()` and `AppTheme.dark()` for high foreground/surface contrast, padded tap targets, and `1.6x` text-scaling safety.
+Added 4 new unit/widget tests (6/6 passing, 0 analyzer issues) and captured `assets/screenshots/02-theme-accessibility.png`.
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [d709c4a] - 2026-12-24 12:30:27 IST
 
 - **Progression**: `b75cf14` --> `de5cb70` --> `d709c4a`
