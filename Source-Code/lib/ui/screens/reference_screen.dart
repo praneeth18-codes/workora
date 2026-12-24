@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../state/workora_controller.dart';
+import 'topic_detail_screen.dart';
 
-/// Workora Reference placeholder screen.
+/// Workora Reference screen: concise, browsable list of key concepts,
+/// practical next-step reminders, retained source metadata, and topic links.
 class ReferenceScreen extends StatelessWidget {
   const ReferenceScreen({super.key, required this.controller});
 
@@ -11,36 +13,115 @@ class ReferenceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final topics = controller.topics;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Workora Reference')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.library_books_outlined,
-                  size: 32,
-                  color: theme.colorScheme.primary,
+      body: topics.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'No reference items available yet.',
+                  style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 12),
-                Text('Reference Library', style: theme.textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Text(
-                  'Offline checklists, templates, and quick guides will appear here.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Card(
+                  color: scheme.secondaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.public_outlined,
+                          color: scheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Jurisdiction-Aware Reference: Rules vary by country, state, and contract. Use these reminders as general guidance and check applicable local law.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                for (final topic in topics) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            topic.title,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            topic.summary,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (topic.examples.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              'Practical Next Step',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: scheme.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              topic.examples.first.takeaway,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ],
+                          if (topic.sources.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            for (final source in topic.sources)
+                              Text(
+                                'Source: ${source.label} (${source.publisher}) — ${source.scopeNote}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              controller.markTopicViewed(topic.id);
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => TopicDetailScreen(
+                                    topic: topic,
+                                    controller: controller,
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.open_in_new, size: 18),
+                            label: const Text('Open Topic'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }

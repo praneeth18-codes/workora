@@ -488,4 +488,30 @@ void main() {
     expect(controller.quizAttemptsCount, 0);
     expect(find.text('Completed Topics: 0 / 4'), findsOneWidget);
   });
+
+  testWidgets(
+      'ReferenceScreen shows concepts, next steps, source metadata, and opens topic',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.text('Reference').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Workora Reference'), findsOneWidget);
+    expect(
+      find.textContaining('Jurisdiction-Aware Reference'),
+      findsOneWidget,
+    );
+    expect(find.text('Written Terms & Clear Expectations'), findsOneWidget);
+    expect(find.text('Practical Next Step'), findsWidgets);
+    expect(
+      find.textContaining('General Employment Documentation Guide'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Open Topic').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Plain-Language Explanation'), findsOneWidget);
+  });
 }
