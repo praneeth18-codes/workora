@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="workora"
+        android:label="Workora"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
