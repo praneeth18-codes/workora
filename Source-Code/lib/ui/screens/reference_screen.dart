@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/models/rights_topic.dart';
 import '../../state/workora_controller.dart';
+import '../widgets/workora_search_delegate.dart';
 import 'about_content_screen.dart';
 import 'topic_detail_screen.dart';
 
@@ -21,6 +23,16 @@ class ReferenceScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Workora Reference'),
         actions: [
+          IconButton(
+            tooltip: 'Search topics and references',
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              showSearch<RightsTopic?>(
+                context: context,
+                delegate: WorkoraSearchDelegate(controller: controller),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'About & Content Info',
             icon: const Icon(Icons.info_outline),

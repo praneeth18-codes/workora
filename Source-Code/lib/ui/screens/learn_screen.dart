@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/rights_topic.dart';
 import '../../state/workora_controller.dart';
+import '../widgets/workora_search_delegate.dart';
 import 'topic_detail_screen.dart';
 
 /// Workora Learn catalog with searchable topic cards, category filters,
@@ -53,7 +54,21 @@ class _LearnScreenState extends State<LearnScreen> {
         : filteredByQueryAndCategory;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Workora Learn')),
+      appBar: AppBar(
+        title: const Text('Workora Learn'),
+        actions: [
+          IconButton(
+            tooltip: 'Search topics and references',
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              showSearch<RightsTopic?>(
+                context: context,
+                delegate: WorkoraSearchDelegate(controller: controller),
+              );
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(

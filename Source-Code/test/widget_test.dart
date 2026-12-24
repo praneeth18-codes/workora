@@ -537,4 +537,31 @@ void main() {
     expect(find.text('Limitations'), findsOneWidget);
     expect(find.text('How to Verify Local Rules'), findsOneWidget);
   });
+
+  testWidgets(
+      'App-wide search matches reference terms, handles no results, and opens topic detail',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.byTooltip('Search topics and references'));
+    await tester.pumpAndSettle();
+
+    // Search by a reference/source label term.
+    await tester.enterText(find.byType(TextField), 'Occupational Safety Principles');
+    await tester.pumpAndSettle();
+    expect(find.text('Safe & Respectful Working Conditions'), findsOneWidget);
+
+    // Search with no matches -> useful no-results state.
+    await tester.enterText(find.byType(TextField), 'zzzz-unknown-term');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching results'), findsOneWidget);
+
+    // Search by title/summary and navigate to TopicDetailScreen.
+    await tester.enterText(find.byType(TextField), 'Written Terms');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Written Terms & Clear Expectations'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plain-Language Explanation'), findsOneWidget);
+  });
 }

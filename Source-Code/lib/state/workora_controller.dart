@@ -72,7 +72,13 @@ class WorkoraController extends ChangeNotifier {
       return topic.title.toLowerCase().contains(normalized) ||
           topic.summary.toLowerCase().contains(normalized) ||
           topic.explanation.toLowerCase().contains(normalized) ||
-          topic.tags.any((t) => t.toLowerCase().contains(normalized));
+          topic.tags.any((t) => t.toLowerCase().contains(normalized)) ||
+          topic.sources.any(
+            (s) =>
+                s.label.toLowerCase().contains(normalized) ||
+                s.publisher.toLowerCase().contains(normalized) ||
+                s.scopeNote.toLowerCase().contains(normalized),
+          );
     }).toList();
   }
 

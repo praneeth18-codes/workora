@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/rights_topic.dart';
 import '../../state/workora_controller.dart';
+import '../widgets/workora_search_delegate.dart';
 
 /// Workora Home dashboard with purpose statement, featured topic,
 /// continue-learning area, navigation shortcuts, and theme controls.
@@ -74,6 +75,16 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Workora'),
         actions: [
+          IconButton(
+            tooltip: 'Search topics and references',
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              showSearch<RightsTopic?>(
+                context: context,
+                delegate: WorkoraSearchDelegate(controller: controller),
+              );
+            },
+          ),
           Semantics(
             button: true,
             label: 'Cycle theme mode, currently ${_themeLabel(currentMode)}',
