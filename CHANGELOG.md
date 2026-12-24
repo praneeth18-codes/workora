@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [145f775] - 2026-12-24 15:23:47 IST
+
+- **Progression**: `6d146c2` --> `42e86ef` --> `145f775`
+- **Old Commit Hash**: `6d146c2`
+- **New Commit Hash**: `145f775`
+- **Timestamp (IST)**: `2026-12-24 15:23:47 IST`
+- **Commit Message**: `ci(android): add GitHub Actions workflow to build APK and AAB with Temurin JDK 17`
+
+### Progression Summary
+Added `.github/workflows/build-apk.yml` to build Workora's release APK (`workora-1.0.0.apk`) and AAB (`workora-1.0.0.aab`) on `ubuntu-latest` without Android Studio.
+Configured minimal Temurin JDK 17 (`actions/setup-java@v4`), Flutter stable (`subosito/flutter-action@v2`), `flutter analyze`, `flutter test`, `flutter build apk --release`, `flutter build appbundle --release`, and artifact upload (`actions/upload-artifact@v4`).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [6d146c2] - 2026-12-24 15:16:35 IST
 
 - **Progression**: `6c0f473` --> `24fc1d9` --> `6d146c2`
