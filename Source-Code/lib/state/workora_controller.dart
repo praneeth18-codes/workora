@@ -16,6 +16,7 @@ class WorkoraController extends ChangeNotifier {
   final List<RightsTopic> _topics;
   final Set<String> _completedTopicIds = <String>{};
   String? _lastViewedTopicId;
+  bool _isLoadingTopics = false;
   AppSettings _settings = const AppSettings();
 
   AppSettings get settings => _settings;
@@ -23,6 +24,39 @@ class WorkoraController extends ChangeNotifier {
   List<RightsTopic> get topics => List.unmodifiable(_topics);
   Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
   int get completedTopicsCount => _completedTopicIds.length;
+  bool get isLoadingTopics => _isLoadingTopics;
+
+  /// Unique sorted category tags across all local topics.
+  List<String> get availableCategories {
+    final tags = <String>{};
+    for (final topic in _topics) {
+      tags.addAll(topic.tags);
+    }
+    final sorted = tags.toList()..sort();
+    return sorted;
+  }
+
+  /// Filters local topics by search [query] and optional [category] tag.
+  List<RightsTopic> filterTopics({String query = '', String? category}) {
+    final normalized = query.trim().toLowerCase();
+    return _topics.where((topic) {
+      final matchesCategory =
+          category == null || category.isEmpty || topic.tags.contains(category);
+      if (!matchesCategory) return false;
+      if (normalized.isEmpty) return true;
+      return topic.title.toLowerCase().contains(normalized) ||
+          topic.summary.toLowerCase().contains(normalized) ||
+          topic.explanation.toLowerCase().contains(normalized) ||
+          topic.tags.any((t) => t.toLowerCase().contains(normalized));
+    }).toList();
+  }
+
+  /// Updates loading state for local topic data.
+  void setLoadingTopics(bool loading) {
+    if (_isLoadingTopics == loading) return;
+    _isLoadingTopics = loading;
+    notifyListeners();
+  }
 
   /// Returns the featured learning topic, or null if no topics exist.
   RightsTopic? get featuredTopic => _topics.isEmpty ? null : _topics.first;

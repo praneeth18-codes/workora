@@ -201,4 +201,41 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Learn catalog filters by category, searches, and shows empty state',
+      (tester) async {
+    final controller = WorkoraController(storage: InMemoryStorageService());
+    await tester.pumpWidget(WorkoraApp(controller: controller));
+
+    await tester.tap(find.text('Learn').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Written Terms & Clear Expectations'), findsOneWidget);
+    expect(find.text('Pay Transparency & Wage Records'), findsOneWidget);
+
+    // Filter by #contracts category chip.
+    await tester.tap(find.widgetWithText(FilterChip, '#contracts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Written Terms & Clear Expectations'), findsOneWidget);
+    expect(find.text('Pay Transparency & Wage Records'), findsNothing);
+
+    // Clear category filter via All chip.
+    await tester.tap(find.widgetWithText(FilterChip, 'All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Written Terms & Clear Expectations'), findsOneWidget);
+
+    // Search for a non-existent keyword -> empty state + Clear filters.
+    await tester.enterText(find.byType(TextField), 'zzzz-no-match');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching topics'), findsOneWidget);
+
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Written Terms & Clear Expectations'), findsOneWidget);
+
+    // Loading state.
+    controller.setLoadingTopics(true);
+    await tester.pump();
+    expect(find.text('Loading local topics...'), findsOneWidget);
+  });
 }
