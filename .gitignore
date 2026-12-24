@@ -6,6 +6,15 @@
 **/android/.gradle/
 **/android/local.properties
 **/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/coverage/
+**/.widget_preview/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/app.*.symbols
+**/app.*.map.json
 *.cache.dill*
 
 # Session logs stay local; the folder is kept via .gitkeep
