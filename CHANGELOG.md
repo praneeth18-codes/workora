@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e751b14] - 2026-12-24 13:23:19 IST
+
+- **Progression**: `12cd509` --> `fd2703e` --> `e751b14`
+- **Old Commit Hash**: `12cd509`
+- **New Commit Hash**: `e751b14`
+- **Timestamp (IST)**: `2026-12-24 13:23:19 IST`
+- **Commit Message**: `feat(quiz): add typed quiz models and local question bank`
+
+### Progression Summary
+Created typed quiz models `QuizAnswerOption`, `QuizQuestion` (with `isValid()` validation), and `QuizDeck` in `quiz_models.dart`.
+Seeded a modest local question bank (`SeedData.defaultQuizQuestions()`) in `seed_data.dart` tied to the 4 `RightsTopic` IDs with clear explanations and no trick questions.
+Added validation and serialization tests in `test/quiz_models_test.dart` and verified `flutter analyze` (0 issues) and `flutter test` (21/21 passing).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [12cd509] - 2026-12-24 13:19:19 IST
 
 - **Progression**: `7f74176` --> `699339a` --> `12cd509`
