@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a18afda] - 2026-12-24 14:39:24 IST
+
+- **Progression**: `6942081` --> `9dc3158` --> `a18afda`
+- **Old Commit Hash**: `6942081`
+- **New Commit Hash**: `a18afda`
+- **Timestamp (IST)**: `2026-12-24 14:39:24 IST`
+- **Commit Message**: `feat(search): add app-wide search across topics, summaries, and references`
+
+### Progression Summary
+Extended `WorkoraController.filterTopics()` (`workora_controller.dart`) to match reference/source terms (`label`, `publisher`, `scopeNote`) alongside topic titles, summaries, explanations, and tags.
+Created `WorkoraSearchDelegate` (`workora_search_delegate.dart`) with a useful `No matching results` state and direct navigation to `TopicDetailScreen`.
+Wired the app-wide search action into `HomeScreen`, `LearnScreen`, and `ReferenceScreen`.
+Added matching, no-results, and navigation tests in `test/widget_test.dart` (29/29 passing, 0 analyzer issues).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [6942081] - 2026-12-24 14:36:17 IST
 
 - **Progression**: `ad2999c` --> `d92ab5c` --> `6942081`
