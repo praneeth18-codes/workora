@@ -1,3 +1,4 @@
+import '../models/quiz_models.dart';
 import '../models/rights_topic.dart';
 import '../models/work_project.dart';
 import '../models/work_task.dart';
@@ -117,6 +118,109 @@ class SeedData {
                   'Educational summary only; statutory leave minimums differ by local law.',
             ),
           ],
+        ),
+      ];
+
+  /// Modest local question bank tied to [defaultRightsTopics].
+  static List<QuizQuestion> defaultQuizQuestions() => const [
+        QuizQuestion(
+          id: 'q-written-terms-1',
+          topicId: 'written-terms',
+          prompt:
+              'Why is it helpful to keep a personal copy of your signed offer letter or contract?',
+          options: [
+            QuizAnswerOption(
+              id: 'a',
+              text:
+                  'It gives you a clear record of agreed duties, pay schedule, and notice terms.',
+            ),
+            QuizAnswerOption(
+              id: 'b',
+              text:
+                  'It automatically overrides all applicable local workplace laws.',
+            ),
+            QuizAnswerOption(
+              id: 'c',
+              text: 'It removes the need to ever check pay statements.',
+            ),
+          ],
+          correctOptionId: 'a',
+          explanation:
+              'Keeping your own copy of written terms helps you verify role expectations and agreed conditions if questions come up later.',
+        ),
+        QuizQuestion(
+          id: 'q-fair-pay-1',
+          topicId: 'fair-pay-records',
+          prompt:
+              'What is a practical first step if you notice an unfamiliar deduction on a pay stub?',
+          options: [
+            QuizAnswerOption(
+              id: 'a',
+              text:
+                  'Compare it against your written agreement and ask payroll for a written breakdown.',
+            ),
+            QuizAnswerOption(
+              id: 'b',
+              text:
+                  'Ignore it because payroll deductions are identical in every region.',
+            ),
+            QuizAnswerOption(
+              id: 'c',
+              text: 'Discard your pay stub so it does not cause confusion.',
+            ),
+          ],
+          correctOptionId: 'a',
+          explanation:
+              'Comparing the deduction with your written terms and requesting a written breakdown from payroll helps clarify or correct errors early.',
+        ),
+        QuizQuestion(
+          id: 'q-safe-workplace-1',
+          topicId: 'safe-workplace',
+          prompt:
+              'If you spot damaged electrical equipment in a shared work area, what should you do?',
+          options: [
+            QuizAnswerOption(
+              id: 'a',
+              text:
+                  'Stop using it if unsafe, alert a supervisor, and log the report in writing.',
+            ),
+            QuizAnswerOption(
+              id: 'b',
+              text: 'Continue using it until someone else notices.',
+            ),
+            QuizAnswerOption(
+              id: 'c',
+              text: 'Hide the equipment without telling anyone.',
+            ),
+          ],
+          correctOptionId: 'a',
+          explanation:
+              'Stopping unsafe use, alerting a supervisor, and keeping a written record helps get the hazard fixed promptly.',
+        ),
+        QuizQuestion(
+          id: 'q-leave-rest-1',
+          topicId: 'leave-and-rest',
+          prompt:
+              'How should you check which rest breaks and leave entitlements apply to your job?',
+          options: [
+            QuizAnswerOption(
+              id: 'a',
+              text:
+                  'Review your written workplace policy and check applicable local law.',
+            ),
+            QuizAnswerOption(
+              id: 'b',
+              text:
+                  'Assume every country and state has the exact same break rules.',
+            ),
+            QuizAnswerOption(
+              id: 'c',
+              text: 'Only rely on informal rumors from coworkers.',
+            ),
+          ],
+          correctOptionId: 'a',
+          explanation:
+              'Break and leave entitlements vary by country, state, and employment status, so checking both your written policy and local law is essential.',
         ),
       ];
 }
