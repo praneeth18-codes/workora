@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [de308c6] - 2026-12-24 13:08:39 IST
+
+- **Progression**: `99d773d` --> `b26010c` --> `de308c6`
+- **Old Commit Hash**: `99d773d`
+- **New Commit Hash**: `de308c6`
+- **Timestamp (IST)**: `2026-12-24 13:08:39 IST`
+- **Commit Message**: `feat(learn): add TopicDetailScreen with examples, takeaways, and disclaimer`
+
+### Progression Summary
+Created `TopicDetailScreen` (`topic_detail_screen.dart`) displaying the educational-not-legal-advice notice, plain-language explanation, practical example(s), key takeaways, completion toggle, and back-to-catalog navigation.
+Wired `LearnScreen` topic cards (`learn_screen.dart`) to push `TopicDetailScreen` via `Navigator`.
+Added widget test in `test/widget_test.dart` verifying content rendering, disclaimer visibility, and navigation back to `Workora Learn` (12/12 passing, 0 analyzer issues).
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [99d773d] - 2026-12-24 13:00:50 IST
 
 - **Progression**: `99aff09` --> `52f2b68` --> `99d773d`
