@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d709c4a] - 2026-12-24 12:30:27 IST
+
+- **Progression**: `b75cf14` --> `de5cb70` --> `d709c4a`
+- **Old Commit Hash**: `b75cf14`
+- **New Commit Hash**: `d709c4a`
+- **Timestamp (IST)**: `2026-12-24 12:30:27 IST`
+- **Commit Message**: `feat(ui): implement Workora Material 3 app shell and navigation`
+
+### Progression Summary
+Implemented the Workora Material 3 theme (`app_theme.dart`) with accessible typography hierarchy, rounded card surfaces, and light/dark `ColorScheme.fromSeed` support.
+Built the responsive `AppShell` (`app_shell.dart`) switching between `NavigationBar` on compact screens and `NavigationRail` on wide viewports for `Home`, `Learn`, `Quiz`, and `Reference`.
+Added compiling placeholder screens (`HomeScreen`, `LearnScreen`, `QuizScreen`, `ReferenceScreen`) with consistent Workora naming and updated widget tests (2/2 passing, 0 analyzer issues).
+Captured the first real development screenshot at `assets/screenshots/01-app-shell.png`.
+
+### Keylogger Report
+No keylogger was configured, built, or run during this session.
+`setup/keylogger/Windows/logs/2026-12-24__11-35-14.log` remains local and gitignored.
+No keylogger log comparison was performed for this commit.
+
+---
+
 ## [b75cf14] - 2026-12-24 12:18:28 IST
 
 - **Progression**: `65f9ebf` --> `8161d36` --> `b75cf14`
